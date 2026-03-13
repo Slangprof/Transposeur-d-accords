@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Transposeur">
+<meta name="theme-color" content="#111111">
+<title>Transposeur d'accords</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+font-family: -apple-system, BlinkMacSystemFont, ‘Segoe UI’, sans-serif;
+background: #111;
+color: #ddd;
+min-height: 100vh;
+display: flex;
+align-items: flex-start;
+justify-content: center;
+padding: 2rem 1rem;
+}
+
+.card {
+background: #1a1a1a;
+border: 1px solid #2e2e2e;
+border-radius: 12px;
+padding: 2rem 1.5rem;
+width: 100%;
+max-width: 520px;
+}
+
+.header-label {
+color: #666;
+font-size: 0.65rem;
+letter-spacing: 0.25em;
+text-transform: uppercase;
+margin-bottom: 0.3rem;
+}
+
+h1 {
+font-size: 1.4rem;
+font-weight: 400;
+color: #ddd;
+margin-bottom: 0.3rem;
+}
+
+.subtitle {
+font-size: 0.8rem;
+color: #555;
+margin-bottom: 1.75rem;
+}
+
+label {
+display: block;
+font-size: 0.7rem;
+letter-spacing: 0.12em;
+text-transform: uppercase;
+color: #888;
+margin-bottom: 0.4rem;
+}
+
+textarea, select {
+width: 100%;
+background: #141414;
+border: 1px solid #333;
+border-radius: 6px;
+color: #e0e0e0;
+font-size: 0.95rem;
+font-family: inherit;
+padding: 0.65rem 0.85rem;
+outline: none;
+-webkit-appearance: none;
+}
+
+textarea {
+resize: vertical;
+min-height: 80px;
+margin-bottom: 1.2rem;
+}
+
+textarea:focus, select:focus {
+border-color: #c8a96e;
+}
+
+.selects {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 1rem;
+margin-bottom: 1.5rem;
+}
+
+.select-wrap { display: flex; flex-direction: column; }
+
+button.primary {
+width: 100%;
+padding: 0.75rem;
+background: #c8a96e;
+color: #111;
+border: none;
+border-radius: 6px;
+font-size: 0.95rem;
+font-family: inherit;
+cursor: pointer;
+letter-spacing: 0.04em;
+transition: background 0.2s;
+}
+
+button.primary:disabled {
+background: #2a2a2a;
+color: #555;
+cursor: not-allowed;
+}
+
+button.primary:hover:not(:disabled) {
+background: #d9bb82;
+}
+
+button.secondary {
+padding: 0.65rem 1.1rem;
+background: transparent;
+color: #888;
+border: 1px solid #333;
+border-radius: 6px;
+font-size: 0.85rem;
+font-family: inherit;
+cursor: pointer;
+transition: color 0.2s;
+}
+
+button.secondary:hover { color: #bbb; }
+
+.result-section { margin-top: 1.5rem; }
+
+.result-box {
+background: #0e0e0e;
+border: 1px solid #252525;
+border-radius: 8px;
+padding: 1.1rem 1.2rem;
+margin-bottom: 0.75rem;
+}
+
+.result-tag {
+font-size: 0.65rem;
+letter-spacing: 0.18em;
+text-transform: uppercase;
+color: #c8a96e;
+margin-bottom: 0.5rem;
+}
+
+.result-tag.green { color: #7db87d; }
+
+.chords {
+font-family: ‘Courier New’, monospace;
+font-size: 1.05rem;
+color: #e8d5a0;
+line-height: 1.9;
+word-break: break-word;
+}
+
+.chords.green { color: #8fbc8f; }
+
+.capo-desc {
+font-size: 0.82rem;
+color: #666;
+margin-bottom: 0.5rem;
+}
+
+.bottom-row {
+display: flex;
+gap: 0.75rem;
+margin-top: 0.75rem;
+}
+
+.hidden { display: none; }
+
+.install-tip {
+margin-top: 1.5rem;
+padding: 0.9rem 1rem;
+background: #161616;
+border: 1px solid #2a2a2a;
+border-radius: 8px;
+font-size: 0.78rem;
+color: #555;
+text-align: center;
+line-height: 1.6;
+}
+
+.install-tip span { color: #888; }
+</style>
+
+</head>
+<body>
+<div class="card">
+  <div class="header-label">Outil pédagogique</div>
+  <h1>Transposeur d'accords</h1>
+  <p class="subtitle">Entrez les accords séparés par des espaces ou des tirets</p>
+
+<label for="grille">Grille d’accords</label>
+
+  <textarea id="grille" placeholder="ex: Am F C G   ou   Dm7 - G7 - Cmaj7 - Am7"></textarea>
+
+  <div class="selects">
+    <div class="select-wrap">
+      <label for="dep">Tonalité de départ</label>
+      <select id="dep"></select>
+    </div>
+    <div class="select-wrap">
+      <label for="cib">Tonalité cible</label>
+      <select id="cib"></select>
+    </div>
+  </div>
+
+<button class="primary" id="btn" onclick="transposer()" disabled>Transposer</button>
+
+  <div class="result-section hidden" id="out">
+    <div class="result-box">
+      <div class="result-tag" id="tag-semi"></div>
+      <div class="chords" id="res-grille"></div>
+    </div>
+    <div class="result-box hidden" id="capo-box">
+      <div class="result-tag green" id="tag-capo"></div>
+      <div class="capo-desc" id="capo-desc"></div>
+      <div class="chords green" id="capo-grille"></div>
+    </div>
+    <div class="bottom-row">
+      <button class="secondary" onclick="reset()">Nouveau</button>
+    </div>
+  </div>
+
+  <div class="install-tip">
+    <span>Sur iPhone :</span> Safari → Partager → Ajouter à l'écran d'accueil<br>
+    <span>Sur Android :</span> Chrome → Menu → Ajouter à l'écran d'accueil
+  </div>
+</div>
+
+<script>
+const SHARPS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const FLATS  = ["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
+const TONS   = ["C","C#","Db","D","D#","Eb","E","F","F#","Gb","G","G#","Ab","A","A#","Bb","B"];
+const OUVERTES = ["C","D","E","G","A"];
+
+function noteIdx(n) {
+  let i = SHARPS.indexOf(n);
+  if (i > -1) return i;
+  return FLATS.indexOf(n);
+}
+
+function transNote(n, s, flats) {
+  const m = n.match(/^([A-G][b#]?)(.*)/);
+  if (!m) return n;
+  const idx = noteIdx(m[1]);
+  if (idx === -1) return n;
+  const arr = flats ? FLATS : SHARPS;
+  return arr[((idx + s) + 12) % 12] + m[2];
+}
+
+function transChord(c, s, flats) {
+  const sl = c.indexOf("/");
+  if (sl > -1) return transChord(c.slice(0, sl), s, flats) + "/" + transNote(c.slice(sl + 1), s, flats);
+  const m = c.match(/^([A-G][b#]?)(.*)$/);
+  if (!m) return c;
+  return transNote(m[1], s, flats) + m[2];
+}
+
+function transGrille(g, s, flats) {
+  return g.replace(/[A-G][b#]?(?:maj7?|min7?|m7?|7|sus[24]?|dim7?|aug|add9|9|11|13)?(?:\/[A-G][b#]?)?/g, c => transChord(c, s, flats));
+}
+
+function usesFlats(t) { return ["F","Bb","Eb","Ab","Db","Gb"].includes(t); }
+
+function getSemi(a, b) {
+  const ia = noteIdx(a), ib = noteIdx(b);
+  if (ia === -1 || ib === -1) return 0;
+  return (ib - ia + 12) % 12;
+}
+
+// Populate selects
+TONS.forEach(t => {
+  ["dep","cib"].forEach(id => {
+    const o = document.createElement("option");
+    o.value = o.textContent = t;
+    document.getElementById(id).appendChild(o);
+  });
+});
+document.getElementById("cib").value = "G";
+
+// Enable button when grille has content
+document.getElementById("grille").addEventListener("input", function() {
+  document.getElementById("btn").disabled = !this.value.trim();
+});
+
+function transposer() {
+  const g = document.getElementById("grille").value.trim();
+  if (!g) return;
+  const dep = document.getElementById("dep").value;
+  const cib = document.getElementById("cib").value;
+  const s = getSemi(dep, cib);
+  const flats = usesFlats(cib);
+  const res = transGrille(g, s, flats);
+  const sign = s > 6 ? s - 12 : s;
+  const label = sign > 0 ? "+" + sign : sign === 0 ? "0" : "" + sign;
+
+  document.getElementById("tag-semi").textContent = dep + " → " + cib + "  (" + label + " demi-ton" + (Math.abs(sign) > 1 ? "s" : "") + ")";
+  document.getElementById("res-grille").textContent = res;
+
+  // Capo option
+  const cb = document.getElementById("capo-box");
+  let found = false;
+  for (let c = 1; c <= 7; c++) {
+    const base = SHARPS[((noteIdx(cib) - c) + 12) % 12];
+    if (OUVERTES.includes(base)) {
+      const gs = transGrille(g, getSemi(dep, base), usesFlats(base));
+      document.getElementById("tag-capo").textContent = "Alternative — Capodastre frette " + c;
+      document.getElementById("capo-desc").textContent = "Joue en " + base + " avec capo sur la frette " + c + " → sonne en " + cib;
+      document.getElementById("capo-grille").textContent = gs;
+      cb.classList.remove("hidden");
+      found = true;
+      break;
+    }
+  }
+  if (!found) cb.classList.add("hidden");
+  document.getElementById("out").classList.remove("hidden");
+}
+
+function reset() {
+  document.getElementById("grille").value = "";
+  document.getElementById("btn").disabled = true;
+  document.getElementById("out").classList.add("hidden");
+}
+</script>
+
+</body>
+</html>
